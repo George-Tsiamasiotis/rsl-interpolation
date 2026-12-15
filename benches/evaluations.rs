@@ -26,6 +26,9 @@ pub fn interp_evals(c: &mut Criterion) {
     group.bench_function("interp.eval()", |b| {
         b.iter(|| interp.eval(&XA, &YA, X, &mut acc))
     });
+    group.bench_function("interp.eval_extrap()", |b| {
+        b.iter(|| interp.eval_extrap(&XA, &YA, X, &mut acc))
+    });
     group.bench_function("interp.eval_deriv()", |b| {
         b.iter(|| interp.eval_deriv(&XA, &YA, X, &mut acc))
     });

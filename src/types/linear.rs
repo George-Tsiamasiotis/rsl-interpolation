@@ -39,14 +39,7 @@ impl BuildInterpolator for LinearInterpolator {
 }
 
 impl Interpolation for LinearInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        ya: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
-        check_if_inbounds(xa, x)?;
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         let index = acc.find(xa, x);
 
         let xlo = xa[index];
@@ -57,7 +50,7 @@ impl Interpolation for LinearInterpolator {
         let dx = xhi - xlo;
 
         debug_assert!(dx > 0.0);
-        Ok(ylo + (x - xlo) / dx * (yhi - ylo))
+        ylo + (x - xlo) / dx * (yhi - ylo)
     }
 
     fn eval_deriv(

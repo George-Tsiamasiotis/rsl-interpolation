@@ -2,16 +2,16 @@
 //!
 //! ## Notes
 //!
-//! 1. `rsl-interpolation` requires LAPACK FFI, so you must use **just one** of the corresponding
-//! [`ndarray_linalg features`]:
+//! + `rsl-interpolation` requires LAPACK FFI, so you must use **just one** of the corresponding
+//!   [`ndarray_linalg features`]:
 //!
 //! ```text
 //! [dependencies]
 //! rsl-interpolation = { version = "0.1.19", features = ["ndarray-linalg/openblas-system"]}
 //! ```
 //!
-//! 2. In 2d Interpolation, the `za` array must be defined in **column-major (Fortran)** style.
-//! This is done to comply with GSL's interface.
+//! + In 2d Interpolation, the `za` array must be defined in **column-major (Fortran)** style.
+//!   This is done to comply with GSL's interface.
 //!
 //!
 //! # 1D Interpolation Types

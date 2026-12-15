@@ -112,13 +112,7 @@ impl BuildInterpolator for CubicInterpolator {
 // ===============================================================================================
 
 impl Interpolation for CubicInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        ya: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         cubic_eval(xa, ya, &self.c, x, acc)
     }
 
@@ -129,7 +123,8 @@ impl Interpolation for CubicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_deriv(xa, ya, &self.c, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_deriv(xa, ya, &self.c, x, acc))
     }
 
     fn eval_deriv2(
@@ -139,7 +134,8 @@ impl Interpolation for CubicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_deriv2(xa, ya, &self.c, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_deriv2(xa, ya, &self.c, x, acc))
     }
 
     fn eval_integ(
@@ -150,7 +146,9 @@ impl Interpolation for CubicInterpolator {
         b: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_integ(xa, ya, &self.c, a, b, acc)
+        check_if_inbounds(xa, a)?;
+        check_if_inbounds(xa, b)?;
+        Ok(cubic_eval_integ(xa, ya, &self.c, a, b, acc))
     }
 }
 
@@ -303,13 +301,7 @@ impl BuildInterpolator for CubicPeriodicInterpolator {
 // ===============================================================================================
 
 impl Interpolation for CubicPeriodicInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        ya: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         cubic_eval(xa, ya, &self.c, x, acc)
     }
 
@@ -320,7 +312,8 @@ impl Interpolation for CubicPeriodicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_deriv(xa, ya, &self.c, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_deriv(xa, ya, &self.c, x, acc))
     }
 
     fn eval_deriv2(
@@ -330,7 +323,8 @@ impl Interpolation for CubicPeriodicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_deriv2(xa, ya, &self.c, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_deriv2(xa, ya, &self.c, x, acc))
     }
 
     fn eval_integ(
@@ -341,20 +335,18 @@ impl Interpolation for CubicPeriodicInterpolator {
         b: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        cubic_eval_integ(xa, ya, &self.c, a, b, acc)
+        check_if_inbounds(xa, a)?;
+        check_if_inbounds(xa, b)?;
+        Ok(cubic_eval_integ(xa, ya, &self.c, a, b, acc))
     }
 }
 
 //=================================================================================================
 
-fn cubic_eval(
-    xa: &[f64],
-    ya: &[f64],
-    c: &[f64],
-    x: f64,
-    acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
+// NOTE:: `acc.find()` returns at least 0 and at most `xa.len()`, therefore the following methods
+// cannot panic. This also means that they can be used in extrapolations.
+
+fn cubic_eval(xa: &[f64], ya: &[f64], c: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
@@ -369,17 +361,10 @@ fn cubic_eval(
     let (b, c, d) = coeff_calc(c, dx, dy, index);
 
     debug_assert!(dx > 0.0);
-    Ok(ylo + delx * (b + delx * (c + delx * d)))
+    ylo + delx * (b + delx * (c + delx * d))
 }
 
-fn cubic_eval_deriv(
-    xa: &[f64],
-    ya: &[f64],
-    c: &[f64],
-    x: f64,
-    acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
+fn cubic_eval_deriv(xa: &[f64], ya: &[f64], c: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
@@ -394,17 +379,10 @@ fn cubic_eval_deriv(
     let (b, c, d) = coeff_calc(c, dx, dy, index);
 
     debug_assert!(dx > 0.0);
-    Ok(b + delx * (2.0 * c + 3.0 * d * delx))
+    b + delx * (2.0 * c + 3.0 * d * delx)
 }
 
-fn cubic_eval_deriv2(
-    xa: &[f64],
-    ya: &[f64],
-    c: &[f64],
-    x: f64,
-    acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
+fn cubic_eval_deriv2(xa: &[f64], ya: &[f64], c: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
@@ -419,7 +397,7 @@ fn cubic_eval_deriv2(
     let (_, c, d) = coeff_calc(c, dx, dy, index);
 
     debug_assert!(dx > 0.0);
-    Ok(2.0 * c + 6.0 * delx * d)
+    2.0 * c + 6.0 * delx * d
 }
 
 fn cubic_eval_integ(
@@ -429,9 +407,7 @@ fn cubic_eval_integ(
     a: f64,
     b: f64,
     acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, a)?;
-    check_if_inbounds(xa, b)?;
+) -> f64 {
     let index_a = acc.find(xa, a);
     let index_b = acc.find(xa, b);
 
@@ -461,7 +437,7 @@ fn cubic_eval_integ(
             result += dx * (ylo + dx * (0.5 * bi + dx * ((1.0 / 3.0) * ci + 0.25 * di * dx)))
         }
     }
-    Ok(result)
+    result
 }
 /// Common coefficient determination.
 fn coeff_calc(carray: &[f64], dx: f64, dy: f64, index: usize) -> (f64, f64, f64) {

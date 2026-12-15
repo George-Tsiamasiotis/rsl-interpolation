@@ -1,6 +1,6 @@
 //! `Interpolation` and `BuildInterpolator` traits definition.
 
-use crate::{Accelerator, Domain1dError, InterpolationError};
+use crate::{Accelerator, Domain1dError, InterpolationError, check_if_inbounds};
 
 /// 1D Interpolator build method.
 pub trait BuildInterpolator: Interpolation + Sized {
@@ -20,6 +20,15 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
     /// Returns the interpolated value `y` for a given point `x`, using the data arrays `xa` and `ya` and
     /// the [`Accelerator`] `acc`.
     ///
+    /// # Note
+    ///
+    /// This function only performs the bounds check, and then calls [`Interpolation::eval_extrap`], where
+    /// the actual evaluation is implemented.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
     /// # Example
     ///
     /// ```
@@ -36,10 +45,6 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_interp_eval")]
     #[doc(alias = "gsl_interp_eval_e")]
     fn eval(
@@ -48,10 +53,43 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
         ya: &[f64],
         x: f64,
         acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError>;
+    ) -> Result<f64, Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        Ok(self.eval_extrap(xa, ya, x, acc))
+    }
+
+    /// Returns the interpolated value `y` for a given point `x`, using the data arrays `xa` and `ya` and
+    /// the [`Accelerator`] `acc`.
+    ///
+    /// # Note
+    ///
+    /// This function performs **no bound checking**, so when `x` is outside the range of `xa`,
+    /// extrapolation is performed. See [`Interpolation::eval`].
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let xa = [0.0, 1.0, 2.0];
+    /// let ya = [0.0, 2.0, 4.0];
+    /// let interp = CubicInterpolator::build(&xa, &ya)?;
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let y = interp.eval_extrap(&xa, &ya, 60.0, &mut acc);
+    /// assert_relative_eq!(y, 120.0);
+    /// # Ok(())
+    /// # }
+    /// ```
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64;
 
     /// Returns the derivative `dy/dx` of an interpolated function for a given point `x`, using the
     /// data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     ///
     /// # Example
     ///
@@ -69,10 +107,6 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_interp_eval_deriv")]
     #[doc(alias = "gsl_interp_eval_deriv_e")]
     fn eval_deriv(
@@ -85,6 +119,10 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
 
     /// Returns the second derivative `d²y/dx²` of an interpolated function for a given point `x`, using the
     /// data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     ///
     /// # Example
     ///
@@ -102,10 +140,6 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_interp_eval_deriv2")]
     #[doc(alias = "gsl_interp_eval_deriv2_e")]
     fn eval_deriv2(
@@ -118,6 +152,10 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
 
     /// Returns the numerical integral of an interpolated function over the range [`a` ,`b`], using the
     /// data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `a` or `b` is outside the range of xa.
     ///
     /// # Example
     ///
@@ -135,10 +173,6 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `a` or `b` is outside the range of xa.
     #[doc(alias = "gsl_interp_eval_integ")]
     #[doc(alias = "gsl_interp_eval_integ_e")]
     fn eval_integ(

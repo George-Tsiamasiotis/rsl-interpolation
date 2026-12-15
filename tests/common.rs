@@ -25,13 +25,15 @@ pub(crate) fn test_spline(
 
     for (i, x) in test_e_table.x.iter().enumerate() {
         let s1 = spline.eval(*x, &mut acc).unwrap();
-        let s2 = spline.eval_deriv(*x, &mut acc).unwrap();
-        let s3 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
+        let s2 = spline.eval_extrap(*x, &mut acc);
+        let s3 = spline.eval_deriv(*x, &mut acc).unwrap();
+        let s4 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
 
         // No deriv2 tests apparently
         assert_relative_eq!(s1, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s2, test_d_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s3, test_i_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s2, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s3, test_d_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s4, test_i_table.y[i], epsilon = EPS);
     }
 }
 
@@ -47,14 +49,16 @@ pub(crate) fn test_spline_extra(
 
     for (i, x) in test_e_table.x.iter().enumerate() {
         let s1 = spline.eval(*x, &mut acc).unwrap();
-        let s2 = spline.eval_deriv(*x, &mut acc).unwrap();
-        let s3 = spline.eval_deriv2(*x, &mut acc).unwrap();
-        let s4 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
+        let s2 = spline.eval_extrap(*x, &mut acc);
+        let s3 = spline.eval_deriv(*x, &mut acc).unwrap();
+        let s4 = spline.eval_deriv2(*x, &mut acc).unwrap();
+        let s5 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
 
         assert_relative_eq!(s1, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s2, test_d_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s3, test_d2_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s4, test_i_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s2, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s3, test_d_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s4, test_d2_table.y[i], epsilon = EPS);
+        assert_relative_eq!(s5, test_i_table.y[i], epsilon = EPS);
     }
 }
 
@@ -74,10 +78,12 @@ pub(crate) fn test_spline2d(test_e_table: XYZTable, spline: Spline2d) {
     for (i, x) in test_e_table.x.iter().enumerate() {
         let y = test_e_table.y[i];
         let s1 = spline.eval(*x, y, acc).unwrap();
+        let s2 = spline.eval_extrap(*x, y, acc);
 
         // No deriv tests apparently
         let expected = test_e_table.z[i];
         assert_relative_eq!(s1, expected, epsilon = EPS);
+        assert_relative_eq!(s2, expected, epsilon = EPS);
     }
 }
 
@@ -100,6 +106,7 @@ pub(crate) fn test_spline2d_extra(
     for x in test_e_table.x.iter() {
         for y in test_e_table.y.iter() {
             let eval = spline.eval(*x, *y, acc).unwrap();
+            let eval_extrap = spline.eval_extrap(*x, *y, acc);
             let dx = spline.eval_deriv_x(*x, *y, acc).unwrap();
             let dy = spline.eval_deriv_y(*x, *y, acc).unwrap();
             let dxx = spline.eval_deriv_xx(*x, *y, acc).unwrap();
@@ -115,6 +122,7 @@ pub(crate) fn test_spline2d_extra(
             index += 1;
 
             assert_relative_eq!(eval, expected_eval, epsilon = EPS);
+            assert_relative_eq!(eval_extrap, expected_eval, epsilon = EPS);
             assert_relative_eq!(dx, expected_dx, epsilon = EPS);
             assert_relative_eq!(dy, expected_dy, epsilon = EPS);
             assert_relative_eq!(dxx, expected_dxx, epsilon = EPS);
@@ -125,12 +133,12 @@ pub(crate) fn test_spline2d_extra(
 
     match interp_type {
         "bilinear" => {
-            let total_evaluations = index * 4; // `deriv_xx` and `deriv_yy` do not use the cache
+            let total_evaluations = index * 5; // `deriv_xx` and `deriv_yy` do not use the cache
             assert_eq!(acc.xacc().hits() + acc.xacc().misses(), total_evaluations);
             assert_eq!(acc.yacc().hits() + acc.yacc().misses(), total_evaluations);
         }
         "bicubic" => {
-            let total_evaluations = index * 6;
+            let total_evaluations = index * 7;
             assert_eq!(acc.xacc().hits() + acc.xacc().misses(), total_evaluations);
             assert_eq!(acc.yacc().hits() + acc.yacc().misses(), total_evaluations);
         }

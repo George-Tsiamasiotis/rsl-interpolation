@@ -107,21 +107,14 @@ impl BuildInterpolator for SteffenInterpolator {
 // ===============================================================================================
 
 impl Interpolation for SteffenInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        _: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
-        check_if_inbounds(xa, x)?;
+    fn eval_extrap(&self, xa: &[f64], _: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         let index = acc.find(xa, x);
 
         let xlo = xa[index];
         let delx = x - xlo;
         let (a, b, c, d) = self.coef[index];
 
-        Ok(d + delx * (c + delx * (b + delx * a)))
+        d + delx * (c + delx * (b + delx * a))
     }
 
     fn eval_deriv(

@@ -71,13 +71,7 @@ impl BuildInterpolator for AkimaInterpolator {
 // ===============================================================================================
 
 impl Interpolation for AkimaInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        ya: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         akima_eval(xa, ya, &self.coef, x, acc)
     }
 
@@ -88,7 +82,8 @@ impl Interpolation for AkimaInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_deriv(xa, &self.coef, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(akima_eval_deriv(xa, &self.coef, x, acc))
     }
 
     fn eval_deriv2(
@@ -98,7 +93,8 @@ impl Interpolation for AkimaInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_deriv2(xa, &self.coef, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(akima_eval_deriv2(xa, &self.coef, x, acc))
     }
 
     fn eval_integ(
@@ -109,7 +105,9 @@ impl Interpolation for AkimaInterpolator {
         b: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_integ(xa, ya, &self.coef, a, b, acc)
+        check_if_inbounds(xa, a)?;
+        check_if_inbounds(xa, b)?;
+        Ok(akima_eval_integ(xa, ya, &self.coef, a, b, acc))
     }
 }
 
@@ -181,13 +179,7 @@ impl BuildInterpolator for AkimaPeriodicInterpolator {
 // ===============================================================================================
 
 impl Interpolation for AkimaPeriodicInterpolator {
-    fn eval(
-        &self,
-        xa: &[f64],
-        ya: &[f64],
-        x: f64,
-        acc: &mut Accelerator,
-    ) -> Result<f64, Domain1dError> {
+    fn eval_extrap(&self, xa: &[f64], ya: &[f64], x: f64, acc: &mut Accelerator) -> f64 {
         akima_eval(xa, ya, &self.coef, x, acc)
     }
 
@@ -198,7 +190,8 @@ impl Interpolation for AkimaPeriodicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_deriv(xa, &self.coef, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(akima_eval_deriv(xa, &self.coef, x, acc))
     }
 
     fn eval_deriv2(
@@ -208,7 +201,8 @@ impl Interpolation for AkimaPeriodicInterpolator {
         x: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_deriv2(xa, &self.coef, x, acc)
+        check_if_inbounds(xa, x)?;
+        Ok(akima_eval_deriv2(xa, &self.coef, x, acc))
     }
 
     fn eval_integ(
@@ -219,11 +213,16 @@ impl Interpolation for AkimaPeriodicInterpolator {
         b: f64,
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError> {
-        akima_eval_integ(xa, ya, &self.coef, a, b, acc)
+        check_if_inbounds(xa, a)?;
+        check_if_inbounds(xa, b)?;
+        Ok(akima_eval_integ(xa, ya, &self.coef, a, b, acc))
     }
 }
 
-//=================================================================================================
+// ================================================================================================
+
+// NOTE:: `acc.find()` returns at least 0 and at most `xa.len()`, therefore the following methods
+// cannot panic. This also means that they can be used in extrapolations.
 
 fn akima_eval(
     xa: &[f64],
@@ -231,49 +230,34 @@ fn akima_eval(
     coef: &[(f64, f64, f64)],
     x: f64,
     acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
+) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
     let delx = x - xlo;
     let (b, c, d) = coef[index];
 
-    Ok(ya[index] + delx * (b + delx * (c + d * delx)))
+    ya[index] + delx * (b + delx * (c + d * delx))
 }
 
-fn akima_eval_deriv(
-    xa: &[f64],
-    coef: &[(f64, f64, f64)],
-    x: f64,
-    acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
-
+fn akima_eval_deriv(xa: &[f64], coef: &[(f64, f64, f64)], x: f64, acc: &mut Accelerator) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
     let delx = x - xlo;
     let (b, c, d) = coef[index];
 
-    Ok(b + delx * (2.0 * c + 3.0 * d * delx))
+    b + delx * (2.0 * c + 3.0 * d * delx)
 }
 
-fn akima_eval_deriv2(
-    xa: &[f64],
-    coef: &[(f64, f64, f64)],
-    x: f64,
-    acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, x)?;
-
+fn akima_eval_deriv2(xa: &[f64], coef: &[(f64, f64, f64)], x: f64, acc: &mut Accelerator) -> f64 {
     let index = acc.find(xa, x);
 
     let xlo = xa[index];
     let delx = x - xlo;
     let (_, c, d) = coef[index];
 
-    Ok(2.0 * c + 6.0 * d * delx)
+    2.0 * c + 6.0 * d * delx
 }
 
 fn akima_eval_integ(
@@ -283,9 +267,7 @@ fn akima_eval_integ(
     a: f64,
     b: f64,
     acc: &mut Accelerator,
-) -> Result<f64, Domain1dError> {
-    check_if_inbounds(xa, a)?;
-    check_if_inbounds(xa, b)?;
+) -> f64 {
     let index_a = acc.find(xa, a);
     let index_b = acc.find(xa, b);
 
@@ -312,7 +294,7 @@ fn akima_eval_integ(
             result += dx * (ylo + dx * (0.5 * bs + dx * ((1.0 / 3.0) * cs + 0.25 * ds * dx)))
         }
     }
-    Ok(result)
+    result
 }
 
 /// Common Calculation.

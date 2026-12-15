@@ -91,6 +91,10 @@ impl Spline {
 
     /// Returns the interpolated value `y` for a given point `x`, using the [`Accelerator`] `acc`.
     ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
     /// # Example
     ///
     /// ```
@@ -108,18 +112,50 @@ impl Spline {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_spline_eval")]
     #[doc(alias = "gsl_spline_eval_e")]
     pub fn eval(&self, x: f64, acc: &mut Accelerator) -> Result<f64, Domain1dError> {
         self.interpolator.eval(&self.xa, &self.ya, x, acc)
     }
 
+    /// Returns the interpolated value `y` for a given point `x`, using the [`Accelerator`] `acc`.
+    ///
+    /// # Note
+    ///
+    /// This function performs **no bound checking**, so when `x` is outside the range of `xa`,
+    /// extrapolation is performed. See [`Spline::eval`].
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let xa = [0.0, 1.0, 2.0, 3.0, 4.0];
+    /// let ya = [0.0, 2.0, 4.0, 6.0, 8.0];
+    /// let spline = Spline::build::<CubicInterpolator>(&xa, &ya)?;
+    ///
+    /// let y = spline.eval_extrap(15.0, &mut acc);
+    /// assert_relative_eq!(y, 30.0);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn eval_extrap(&self, x: f64, acc: &mut Accelerator) -> f64 {
+        self.interpolator.eval_extrap(&self.xa, &self.ya, x, acc)
+    }
+
     /// Returns the derivative `dy/dx` of an interpolated function for a given point `x`, using the
     /// [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     ///
     /// # Example
     ///
@@ -139,10 +175,6 @@ impl Spline {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_spline_eval_deriv")]
     #[doc(alias = "gsl_spline_eval_deriv_e")]
     pub fn eval_deriv(&self, x: f64, acc: &mut Accelerator) -> Result<f64, Domain1dError> {
@@ -151,6 +183,10 @@ impl Spline {
 
     /// Returns the second derivative `d²y/dx²` of an interpolated function for a given point `x`, using the
     /// [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     ///
     /// # Example
     /// ```
@@ -169,10 +205,6 @@ impl Spline {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
     #[doc(alias = "gsl_spline_eval_deriv2")]
     #[doc(alias = "gsl_spline_eval_deriv2_e")]
     pub fn eval_deriv2(&self, x: f64, acc: &mut Accelerator) -> Result<f64, Domain1dError> {
@@ -181,6 +213,10 @@ impl Spline {
 
     /// Returns the numerical integral of an interpolated function over the range [`a` ,`b`], using the
     /// [`Accelerator`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `a` or `b` is outside the range of xa.
     ///
     /// # Example
     /// ```
@@ -199,10 +235,6 @@ impl Spline {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain1dError`] if `a` or `b` is outside the range of xa.
     #[doc(alias = "gsl_spline_eval_integ")]
     #[doc(alias = "gsl_spline_eval_integ_e")]
     pub fn eval_integ(&self, a: f64, b: f64, acc: &mut Accelerator) -> Result<f64, Domain1dError> {

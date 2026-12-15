@@ -121,6 +121,11 @@ impl Spline2d {
     /// Returns the interpolated value of `z` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
     ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
+    ///
     /// # Example
     ///
     /// ```
@@ -145,11 +150,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_spline2d_eval")]
     #[doc(alias = "gsl_spline2d_eval_e")]
     pub fn eval(&self, x: f64, y: f64, acc: &mut Accelerator2d) -> Result<f64, Domain2dError> {
@@ -163,7 +163,12 @@ impl Spline2d {
     /// # Note
     ///
     /// This function performs *no bound checking*, so when `x` is outside the range of `xa` or y
-    /// is outside the range of `ya`, extrapolation is performed.
+    /// is outside the range of `ya`, extrapolation is performed. See [`Spline2d::eval`].
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -189,11 +194,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_spline2d_eval_extrap")]
     #[doc(alias = "gsl_spline2d_eval_extrap_e")]
     pub fn eval_extrap(&self, x: f64, y: f64, acc: &mut Accelerator2d) -> f64 {
@@ -203,6 +203,11 @@ impl Spline2d {
 
     /// Returns the interpolated value `d = ∂z/∂x` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -228,11 +233,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_spline2d_eval_deriv_x")]
     #[doc(alias = "gsl_spline2d_eval_deriv_x_e")]
     pub fn eval_deriv_x(
@@ -247,6 +247,11 @@ impl Spline2d {
 
     /// Returns the interpolated value `d = ∂z/∂y` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -272,11 +277,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_spline2d_eval_deriv_y")]
     #[doc(alias = "gsl_spline2d_eval_deriv_y_e")]
     pub fn eval_deriv_y(
@@ -291,6 +291,11 @@ impl Spline2d {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕x²` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -316,11 +321,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_xx")]
     #[doc(alias = "gsl_interp2d_eval_deriv_xx_e")]
     pub fn eval_deriv_xx(
@@ -335,6 +335,11 @@ impl Spline2d {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕y²` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -361,11 +366,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_yy")]
     #[doc(alias = "gsl_interp2d_eval_deriv_yy_e")]
     pub fn eval_deriv_yy(
@@ -380,6 +380,11 @@ impl Spline2d {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕x𝜕y` for a given point (`x`, `y`), using the
     /// [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -405,11 +410,6 @@ impl Spline2d {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_xy")]
     #[doc(alias = "gsl_interp2d_eval_deriv_xy_e")]
     pub fn eval_deriv_xy(
@@ -445,6 +445,7 @@ mod test {
 
         assert_eq!(spline.xa(), xa);
         assert_eq!(spline.ya(), ya);
+        assert_eq!(spline.za(), za);
     }
 
     #[test]
@@ -465,5 +466,6 @@ mod test {
 
         assert_eq!(spline.xa(), xa);
         assert_eq!(spline.ya(), ya);
+        assert_eq!(spline.za(), za);
     }
 }

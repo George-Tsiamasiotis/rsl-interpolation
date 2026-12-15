@@ -24,6 +24,9 @@ pub fn akima_evals(c: &mut Criterion) {
     group.bench_function("akima.eval()", |b| {
         b.iter(|| interp.eval(&XA, &YA, X, &mut acc))
     });
+    group.bench_function("akima.eval_extrap()", |b| {
+        b.iter(|| interp.eval_extrap(&XA, &YA, X, &mut acc))
+    });
     group.bench_function("akima.eval_deriv()", |b| {
         b.iter(|| interp.eval_deriv(&XA, &YA, X, &mut acc))
     });

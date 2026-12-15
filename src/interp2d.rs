@@ -22,8 +22,13 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     ///
     /// # Note
     ///
-    /// This function only performs the bounds check, and then calls `eval_extrap()`, where the
-    /// actual evaluation is implemented.
+    /// This function only performs the bounds check, and then calls [`Interpolation2d::eval_extrap`],
+    /// where the actual evaluation is implemented.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside
+    /// the range of `ya`.
     ///
     /// # Example
     ///
@@ -48,11 +53,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside
-    /// the range of `ya`.
     #[doc(alias = "gsl_interp2d_eval")]
     #[doc(alias = "gsl_interp2d_eval_e")]
     fn eval(
@@ -74,8 +74,8 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     ///
     /// # Note
     ///
-    /// This function performs *no bound checking*, so when `x` is outside the range of `xa` or y
-    /// is outside the range of `ya`, extrapolation is performed.
+    /// This function performs **no bound checking**, so when `x` is outside the range of `xa` or y
+    /// is outside the range of `ya`, extrapolation is performed. See [`Interpolation2d::eval`].
     ///
     /// # Example
     ///
@@ -115,6 +115,11 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// Returns the interpolated value `d = ∂z/∂x` for a given point (`x`, `y`), using the data arrays
     /// `xa`, `ya`, `za` and the [`Accelerator2d`] `acc`.
     ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
+    ///
     /// # Example
     ///
     /// ```
@@ -138,11 +143,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_x")]
     #[doc(alias = "gsl_interp2d_eval_deriv_x_e")]
     fn eval_deriv_x(
@@ -157,6 +157,11 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 
     /// Returns the interpolated value `d = ∂z/∂y` for a given point (`x`, `y`), using the data arrays
     /// `xa`, `ya`, `za` and the [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -181,11 +186,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_y")]
     #[doc(alias = "gsl_interp2d_eval_deriv_y_e")]
     fn eval_deriv_y(
@@ -200,6 +200,11 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕x²` for a given point (`x`, `y`), using the data arrays
     /// `xa`, `ya`, `za` and the [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -224,11 +229,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_xx")]
     #[doc(alias = "gsl_interp2d_eval_deriv_xx_e")]
     fn eval_deriv_xx(
@@ -243,6 +243,11 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕y²` for a given point (`x`, `y`), using the data arrays
     /// `xa`, `ya`, `za` and the [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -267,11 +272,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_yy")]
     #[doc(alias = "gsl_interp2d_eval_deriv_yy_e")]
     fn eval_deriv_yy(
@@ -286,6 +286,11 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 
     /// Returns the interpolated value `d = 𝜕²z/𝜕x𝜕y` for a given point (`x`, `y`), using the data arrays
     /// `xa`, `ya`, `za` and the [`Accelerator2d`] `acc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
+    /// of `ya`.
     ///
     /// # Example
     ///
@@ -310,11 +315,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
     /// # Ok(())
     /// # }
     /// ```
-    ///
-    /// # Errors
-    ///
-    /// Returns a [`Domain2dError`] if `x` is outside the range of `xa` or `y` is outside the range
-    /// of `ya`.
     #[doc(alias = "gsl_interp2d_eval_deriv_xy")]
     #[doc(alias = "gsl_interp2d_eval_deriv_xy_e")]
     fn eval_deriv_xy(
@@ -336,6 +336,10 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 /// The `za` array is indexed in column-major style (Fortran style), so it must be defined
 /// accordingly.
 ///
+/// # Panics
+///
+/// Panics if `i>=xlen` or `i>=ylen`.
+///
 /// # Example
 ///
 /// ```
@@ -349,10 +353,6 @@ pub trait Interpolation2d: DynInterpolation2dClone + Send + Sync + 'static {
 /// let za_index = z_idx(0, 1, xa.len(), ya.len());
 /// assert_eq!(za_index, 2);
 /// ```
-///
-/// # Panics
-///
-/// Panics if `i>=xlen` or `i>=ylen`.
 #[doc(alias = "gsl_interp2d_idx")]
 #[must_use]
 pub fn z_idx(i: usize, j: usize, xlen: usize, ylen: usize) -> usize {
@@ -369,6 +369,10 @@ pub fn z_idx(i: usize, j: usize, xlen: usize, ylen: usize) -> usize {
 /// The `za` array is indexed in column-major style (Fortran style), so it must be defined
 /// accordingly.
 ///
+/// # Panics
+///
+/// Panics if `i>=xlen` or `j>=ylen`.
+///
 /// # Example
 ///
 /// ```
@@ -382,10 +386,6 @@ pub fn z_idx(i: usize, j: usize, xlen: usize, ylen: usize) -> usize {
 /// z_set(&mut za, 10.0, 0, 1, xa.len(), ya.len());
 /// assert_eq!(za[2], 10.0);
 /// ```
-///
-/// # Panics
-///
-/// Panics if `i>=xlen` or `j>=ylen`.
 #[doc(alias = "gsl_inter2d_set")]
 pub fn z_set<T>(za: &mut [T], z: T, i: usize, j: usize, xlen: usize, ylen: usize) {
     if (i >= xlen) | (j >= ylen) {
@@ -402,6 +402,10 @@ pub fn z_set<T>(za: &mut [T], z: T, i: usize, j: usize, xlen: usize, ylen: usize
 /// The `za` array is indexed in column-major style (Fortran style), so it must be defined
 /// accordingly.
 ///
+/// # Panics
+///
+/// Panics if `i>=xlen` or `j>=ylen`.
+///
 /// # Example
 ///
 /// ```
@@ -415,10 +419,6 @@ pub fn z_set<T>(za: &mut [T], z: T, i: usize, j: usize, xlen: usize, ylen: usize
 /// let g = z_get(&za, 1, 0, xa.len(), ya.len());
 /// assert_eq!(g, 10.0);
 /// ```
-///
-/// # Panics
-///
-/// Panics if `i>=xlen` or `j>=ylen`.
 #[doc(alias = "gsl_inter2d_get")]
 #[must_use]
 pub fn z_get(za: &[f64], i: usize, j: usize, xlen: usize, ylen: usize) -> f64 {
