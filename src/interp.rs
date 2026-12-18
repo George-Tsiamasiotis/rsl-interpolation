@@ -150,6 +150,89 @@ pub trait Interpolation: DynInterpolationClone + Send + Sync + 'static {
         acc: &mut Accelerator,
     ) -> Result<f64, Domain1dError>;
 
+    /// Returns the interpolated value `y` and its derivative `dy/dx` on a given point `x`, using
+    /// the data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
+    ///
+    /// This method is an optimization of [`eval`][Interpolation::eval] and
+    /// [`eval_deriv`][Interpolation::eval_deriv], where both values are calculated with a single
+    /// memory read.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let xa = [0.0, 1.0, 2.0];
+    /// let ya = [0.0, 2.0, 4.0];
+    /// let interp = CubicInterpolator::build(&xa, &ya)?;
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let x = 1.5;
+    /// let eval = interp.eval(&xa, &ya, x, &mut acc)?;
+    /// let eval_deriv = interp.eval_deriv(&xa, &ya, x, &mut acc)?;
+    /// let (packed_eval, packed_eval_deriv)= interp.eval_packed(&xa, &ya, x, &mut acc)?;
+    ///
+    /// assert_relative_eq!(eval, packed_eval);
+    /// assert_relative_eq!(eval_deriv, packed_eval_deriv);
+    /// # Ok(())
+    /// # }
+    /// ```
+    fn eval_packed(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64), Domain1dError>;
+
+    /// Returns the interpolated value `y`, its derivative `dy/dx` and its second derivative `d²y/dx²`
+    /// on a given point `x`, using the data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
+    ///
+    /// This method is an optimization of [`eval`][Interpolation::eval],
+    /// [`eval_deriv`][Interpolation::eval_deriv] and [`eval_deriv2`][Interpolation::eval_deriv2], where
+    /// all three values are calculated with a single memory read.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let xa = [0.0, 1.0, 2.0];
+    /// let ya = [0.0, 2.0, 4.0];
+    /// let interp = CubicInterpolator::build(&xa, &ya)?;
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let x = 1.5;
+    /// let eval = interp.eval(&xa, &ya, x, &mut acc)?;
+    /// let eval_deriv = interp.eval_deriv(&xa, &ya, x, &mut acc)?;
+    /// let eval_deriv2 = interp.eval_deriv2(&xa, &ya, x, &mut acc)?;
+    /// let (packed_eval, packed_eval_deriv, packed_eval_deriv2) =
+    ///     interp.eval_packed2(&xa, &ya, x, &mut acc)?;
+    ///
+    /// assert_relative_eq!(eval, packed_eval);
+    /// assert_relative_eq!(eval_deriv, packed_eval_deriv);
+    /// assert_relative_eq!(eval_deriv2, packed_eval_deriv2);
+    /// # Ok(())
+    /// # }
+    /// ```
+    fn eval_packed2(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError>;
+
     /// Returns the numerical integral of an interpolated function over the range [`a` ,`b`], using the
     /// data arrays `xa` and `ya` and the [`Accelerator`] `acc`.
     ///

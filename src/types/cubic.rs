@@ -138,6 +138,28 @@ impl Interpolation for CubicInterpolator {
         Ok(cubic_eval_deriv2(xa, ya, &self.c, x, acc))
     }
 
+    fn eval_packed(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_packed(xa, ya, &self.c, x, acc))
+    }
+
+    fn eval_packed2(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_packed2(xa, ya, &self.c, x, acc))
+    }
+
     fn eval_integ(
         &self,
         xa: &[f64],
@@ -327,6 +349,28 @@ impl Interpolation for CubicPeriodicInterpolator {
         Ok(cubic_eval_deriv2(xa, ya, &self.c, x, acc))
     }
 
+    fn eval_packed(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_packed(xa, ya, &self.c, x, acc))
+    }
+
+    fn eval_packed2(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        Ok(cubic_eval_packed2(xa, ya, &self.c, x, acc))
+    }
+
     fn eval_integ(
         &self,
         xa: &[f64],
@@ -398,6 +442,61 @@ fn cubic_eval_deriv2(xa: &[f64], ya: &[f64], c: &[f64], x: f64, acc: &mut Accele
 
     debug_assert!(dx > 0.0);
     2.0 * c + 6.0 * delx * d
+}
+
+fn cubic_eval_packed(
+    xa: &[f64],
+    ya: &[f64],
+    c: &[f64],
+    x: f64,
+    acc: &mut Accelerator,
+) -> (f64, f64) {
+    let index = acc.find(xa, x);
+
+    let xlo = xa[index];
+    let xhi = xa[index + 1];
+    let ylo = ya[index];
+    let yhi = ya[index + 1];
+
+    let dx = xhi - xlo;
+    let dy = yhi - ylo;
+
+    let delx = x - xlo;
+    let (b, c, d) = coeff_calc(c, dx, dy, index);
+
+    debug_assert!(dx > 0.0);
+    let eval = ylo + delx * (b + delx * (c + delx * d));
+    let eval_deriv = b + delx * (2.0 * c + 3.0 * d * delx);
+
+    (eval, eval_deriv)
+}
+
+fn cubic_eval_packed2(
+    xa: &[f64],
+    ya: &[f64],
+    c: &[f64],
+    x: f64,
+    acc: &mut Accelerator,
+) -> (f64, f64, f64) {
+    let index = acc.find(xa, x);
+
+    let xlo = xa[index];
+    let xhi = xa[index + 1];
+    let ylo = ya[index];
+    let yhi = ya[index + 1];
+
+    let dx = xhi - xlo;
+    let dy = yhi - ylo;
+
+    let delx = x - xlo;
+    let (b, c, d) = coeff_calc(c, dx, dy, index);
+
+    debug_assert!(dx > 0.0);
+    let eval = ylo + delx * (b + delx * (c + delx * d));
+    let eval_deriv = b + delx * (2.0 * c + 3.0 * d * delx);
+    let eval_deriv2 = 2.0 * c + 6.0 * delx * d;
+
+    (eval, eval_deriv, eval_deriv2)
 }
 
 fn cubic_eval_integ(

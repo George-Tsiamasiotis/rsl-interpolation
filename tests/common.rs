@@ -24,16 +24,26 @@ pub(crate) fn test_spline(
     let mut acc = Accelerator::new();
 
     for (i, x) in test_e_table.x.iter().enumerate() {
-        let s1 = spline.eval(*x, &mut acc).unwrap();
-        let s2 = spline.eval_extrap(*x, &mut acc);
-        let s3 = spline.eval_deriv(*x, &mut acc).unwrap();
-        let s4 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
+        let eval = spline.eval(*x, &mut acc).unwrap();
+        let eval_extrap = spline.eval_extrap(*x, &mut acc);
+        let eval_deriv = spline.eval_deriv(*x, &mut acc).unwrap();
+        let eval_integ = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
 
         // No deriv2 tests apparently
-        assert_relative_eq!(s1, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s2, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s3, test_d_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s4, test_i_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_extrap, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_deriv, test_d_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_integ, test_i_table.y[i], epsilon = EPS);
+
+        let (packed_eval, packed_eval_deriv) = spline.eval_packed(*x, &mut acc).unwrap();
+        assert_eq!(eval, packed_eval);
+        assert_eq!(eval_deriv, packed_eval_deriv);
+
+        let (packed_eval, packed_eval_deriv, packed_eval_deriv2) =
+            spline.eval_packed2(*x, &mut acc).unwrap();
+        assert_eq!(eval, packed_eval);
+        assert_eq!(eval_deriv, packed_eval_deriv);
+        assert!(packed_eval_deriv2.is_finite()); // No deriv2
     }
 }
 
@@ -48,17 +58,27 @@ pub(crate) fn test_spline_extra(
     let mut acc = Accelerator::new();
 
     for (i, x) in test_e_table.x.iter().enumerate() {
-        let s1 = spline.eval(*x, &mut acc).unwrap();
-        let s2 = spline.eval_extrap(*x, &mut acc);
-        let s3 = spline.eval_deriv(*x, &mut acc).unwrap();
-        let s4 = spline.eval_deriv2(*x, &mut acc).unwrap();
-        let s5 = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
+        let eval = spline.eval(*x, &mut acc).unwrap();
+        let eval_extrap = spline.eval_extrap(*x, &mut acc);
+        let eval_deriv = spline.eval_deriv(*x, &mut acc).unwrap();
+        let eval_deriv2 = spline.eval_deriv2(*x, &mut acc).unwrap();
+        let eval_integ = spline.eval_integ(test_e_table.x[0], *x, &mut acc).unwrap();
 
-        assert_relative_eq!(s1, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s2, test_e_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s3, test_d_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s4, test_d2_table.y[i], epsilon = EPS);
-        assert_relative_eq!(s5, test_i_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_extrap, test_e_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_deriv, test_d_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_deriv2, test_d2_table.y[i], epsilon = EPS);
+        assert_relative_eq!(eval_integ, test_i_table.y[i], epsilon = EPS);
+
+        let (packed_eval, packed_eval_deriv) = spline.eval_packed(*x, &mut acc).unwrap();
+        assert_eq!(eval, packed_eval);
+        assert_eq!(eval_deriv, packed_eval_deriv);
+
+        let (packed_eval, packed_eval_deriv, packed_eval_deriv2) =
+            spline.eval_packed2(*x, &mut acc).unwrap();
+        assert_eq!(eval, packed_eval);
+        assert_eq!(eval_deriv, packed_eval_deriv);
+        assert_eq!(eval_deriv2, packed_eval_deriv2);
     }
 }
 

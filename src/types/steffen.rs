@@ -151,6 +151,47 @@ impl Interpolation for SteffenInterpolator {
         Ok(6.0 * delx * a + 2.0 * b)
     }
 
+    fn eval_packed(
+        &self,
+        xa: &[f64],
+        _: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        let index = acc.find(xa, x);
+
+        let xlo = xa[index];
+        let delx = x - xlo;
+        let (a, b, c, d) = self.coef[index];
+
+        let eval = d + delx * (c + delx * (b + delx * a));
+        let eval_deriv = c + delx * (2.0 * b + delx * 3.0 * a);
+
+        Ok((eval, eval_deriv))
+    }
+
+    fn eval_packed2(
+        &self,
+        xa: &[f64],
+        _: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        let index = acc.find(xa, x);
+
+        let xlo = xa[index];
+        let delx = x - xlo;
+        let (a, b, c, d) = self.coef[index];
+
+        let eval = d + delx * (c + delx * (b + delx * a));
+        let eval_deriv = c + delx * (2.0 * b + delx * 3.0 * a);
+        let eval_deriv2 = 6.0 * delx * a + 2.0 * b;
+
+        Ok((eval, eval_deriv, eval_deriv2))
+    }
+
     fn eval_integ(
         &self,
         xa: &[f64],

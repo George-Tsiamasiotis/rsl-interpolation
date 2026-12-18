@@ -211,6 +211,88 @@ impl Spline {
         self.interpolator.eval_deriv2(&self.xa, &self.ya, x, acc)
     }
 
+    /// Returns the interpolated value `y` and its derivative `dy/dx` on a given point `x`, using
+    /// the [`Accelerator`] `acc`.
+    ///
+    /// This method is an optimization of [`eval`][Spline::eval] and [`eval_deriv`][Spline::eval_deriv],
+    /// where both values are calculated with a single memory read.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let xa = [0.0, 1.0, 2.0, 3.0, 4.0];
+    /// let ya = [0.0, 2.0, 4.0, 6.0, 8.0];
+    ///
+    /// let spline = Spline::build::<CubicInterpolator>(&xa, &ya)?;
+    ///
+    /// let x = 1.5;
+    /// let eval = spline.eval(x, &mut acc)?;
+    /// let eval_deriv = spline.eval_deriv(x, &mut acc)?;
+    /// let (packed_eval, packed_eval_deriv)= spline.eval_packed(x, &mut acc)?;
+    ///
+    /// assert_relative_eq!(eval, packed_eval);
+    /// assert_relative_eq!(eval_deriv, packed_eval_deriv);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn eval_packed(&self, x: f64, acc: &mut Accelerator) -> Result<(f64, f64), Domain1dError> {
+        self.interpolator.eval_packed(&self.xa, &self.ya, x, acc)
+    }
+
+    /// Returns the interpolated value `y`, its derivative `dy/dx` and its second derivative `d²y/dx²`
+    /// on a given point `x`, using the [`Accelerator`] `acc`.
+    ///
+    /// This method is an optimization of [`eval`][Spline::eval], [`eval_deriv`][Spline::eval_deriv]
+    /// and [`eval_deriv2`][Spline::eval_deriv2], where all three values are calculated with a single
+    /// memory read.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`Domain1dError`] if `x` is outside the range of `xa`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use rsl_interpolation::*;
+    /// # use approx::assert_relative_eq;
+    /// # fn main() -> Result<(), InterpolationError>{
+    /// let mut acc = Accelerator::new();
+    ///
+    /// let xa = [0.0, 1.0, 2.0, 3.0, 4.0];
+    /// let ya = [0.0, 2.0, 4.0, 6.0, 8.0];
+    ///
+    /// let spline = Spline::build::<CubicInterpolator>(&xa, &ya)?;
+    ///
+    /// let x = 1.5;
+    /// let eval = spline.eval(x, &mut acc)?;
+    /// let eval_deriv = spline.eval_deriv(x, &mut acc)?;
+    /// let eval_deriv2 = spline.eval_deriv2(x, &mut acc)?;
+    /// let (packed_eval, packed_eval_deriv, packed_eval_deriv2) =
+    ///     spline.eval_packed2(x, &mut acc)?;
+    ///
+    /// assert_relative_eq!(eval, packed_eval);
+    /// assert_relative_eq!(eval_deriv, packed_eval_deriv);
+    /// assert_relative_eq!(eval_deriv2, packed_eval_deriv2);
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn eval_packed2(
+        &self,
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError> {
+        self.interpolator.eval_packed2(&self.xa, &self.ya, x, acc)
+    }
+
     /// Returns the numerical integral of an interpolated function over the range [`a` ,`b`], using the
     /// [`Accelerator`] `acc`.
     ///

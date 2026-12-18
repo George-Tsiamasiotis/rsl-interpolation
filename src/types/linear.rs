@@ -87,6 +87,56 @@ impl Interpolation for LinearInterpolator {
         Ok(0.0)
     }
 
+    fn eval_packed(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        let index = acc.find(xa, x);
+
+        let xlo = xa[index];
+        let xhi = xa[index + 1];
+        let ylo = ya[index];
+        let yhi = ya[index + 1];
+
+        let dx = xhi - xlo;
+        let dy = yhi - ylo;
+
+        debug_assert!(dx > 0.0);
+        let eval = ylo + (x - xlo) / dx * (yhi - ylo);
+        let eval_deriv = dy / dx;
+
+        Ok((eval, eval_deriv))
+    }
+
+    fn eval_packed2(
+        &self,
+        xa: &[f64],
+        ya: &[f64],
+        x: f64,
+        acc: &mut Accelerator,
+    ) -> Result<(f64, f64, f64), Domain1dError> {
+        check_if_inbounds(xa, x)?;
+        let index = acc.find(xa, x);
+
+        let xlo = xa[index];
+        let xhi = xa[index + 1];
+        let ylo = ya[index];
+        let yhi = ya[index + 1];
+
+        let dx = xhi - xlo;
+        let dy = yhi - ylo;
+
+        debug_assert!(dx > 0.0);
+        let eval = ylo + (x - xlo) / dx * (yhi - ylo);
+        let eval_deriv = dy / dx;
+
+        Ok((eval, eval_deriv, 0.0))
+    }
+
     fn eval_integ(
         &self,
         xa: &[f64],
